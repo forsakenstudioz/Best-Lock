@@ -6,6 +6,10 @@ An open-source, Good Lock–style customisation suite for Xiaomi **HyperOS** (an
 
 Like Good Lock, each module is its own small app, so you install only the ones you want.
 
+## Download
+
+Get the APKs from the **[latest release](https://github.com/forsakenstudioz/Best-Lock/releases/latest)**: `NotiFall.apk` and `NotiVault.apk`. Open the downloaded file on your phone and allow "Install unknown apps" for your browser or file manager when Android asks. Both need Android 10 or newer.
+
 ## Modules
 
 | Module | Folder | What it does |
