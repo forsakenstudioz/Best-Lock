@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "IconRain"
-include ':app'
+rootProject.name = "BestLock"
+include ':notifall', ':notivault'

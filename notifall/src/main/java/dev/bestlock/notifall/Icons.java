@@ -1,4 +1,4 @@
-package dev.iconrain;
+package dev.bestlock.notifall;
 
 import android.content.Context;
 import android.content.pm.ApplicationInfo;

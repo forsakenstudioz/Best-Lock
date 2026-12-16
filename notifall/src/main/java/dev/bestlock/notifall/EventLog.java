@@ -1,4 +1,4 @@
-package dev.iconrain;
+package dev.bestlock.notifall;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Last notifications and what Icon Rain did with them, shown in the app.
+ * Last notifications and what NotiFall did with them, shown in the app.
  * Saved to storage so it survives HyperOS killing the app.
  */
 public final class EventLog {
@@ -31,7 +31,7 @@ public final class EventLog {
     public static synchronized void add(Context c, String app, String what) {
         ensure(c);
         String line = fmt.format(new Date()) + "  " + app + ": " + what;
-        Log.i("IconRain", line);
+        Log.i("NotiFall", line);
         lines.add(0, line);
         while (lines.size() > MAX) lines.remove(lines.size() - 1);
         store.edit().putString("lines", String.join("\n", lines)).apply();

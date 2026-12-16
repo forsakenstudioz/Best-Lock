@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'dev.iconrain'
+    namespace 'dev.bestlock.notifall'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'dev.iconrain'
+        applicationId 'dev.bestlock.notifall'
         minSdk 29
         targetSdk 36
         versionCode 1

@@ -1,4 +1,4 @@
-package dev.iconrain;
+package dev.bestlock.notifall;
 
 import android.app.KeyguardManager;
 import android.app.Notification;
@@ -20,12 +20,12 @@ public class NotiListener extends NotificationListenerService {
 
     @Override
     public void onListenerConnected() {
-        EventLog.add(this, "Icon Rain", "listening for notifications");
+        EventLog.add(this, "NotiFall", "listening for notifications");
     }
 
     @Override
     public void onListenerDisconnected() {
-        EventLog.add(this, "Icon Rain", "listener disconnected, asking to reconnect");
+        EventLog.add(this, "NotiFall", "listener disconnected, asking to reconnect");
         requestRebind(new ComponentName(this, NotiListener.class));
     }
 

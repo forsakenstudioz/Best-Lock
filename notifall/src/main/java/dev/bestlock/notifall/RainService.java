@@ -1,4 +1,4 @@
-package dev.iconrain;
+package dev.bestlock.notifall;
 
 import android.accessibilityservice.AccessibilityService;
 import android.app.KeyguardManager;
@@ -162,7 +162,7 @@ public class RainService extends AccessibilityService {
         lp.gravity = Gravity.TOP | Gravity.START;
         lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
         lp.setFitInsetsTypes(0);
-        lp.setTitle("IconRain");
+        lp.setTitle("NotiFall");
         if (dark) {
             // Tap during a dark rain: stop it and show the normal lock screen.
             view.setOnTouchListener((v, e) -> {
@@ -207,7 +207,7 @@ public class RainService extends AccessibilityService {
             releaseWake();
             wakeLock = pm.newWakeLock(
                     PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
-                    "iconrain:wake");
+                    "notifall:wake");
             wakeLock.acquire(15000);
         } catch (Exception ignored) { }
     }

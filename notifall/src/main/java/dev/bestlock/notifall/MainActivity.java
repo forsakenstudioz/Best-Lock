@@ -1,4 +1,4 @@
-package dev.iconrain;
+package dev.bestlock.notifall;
 
 import android.app.Activity;
 import android.app.TimePickerDialog;
@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
 
-        TextView title = text("Icon Rain", 26);
+        TextView title = text("NotiFall", 26);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         root.addView(title);
         root.addView(text("When a notification arrives, that app's icon rains across your lock screen.", 14));
@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         notiStatus.setText((notificationAccessOn() ? "✅ " : "❌ ") + "Notification access");
-        a11yStatus.setText((accessibilityOn() ? "✅ " : "❌ ") + "Lock screen effect (Accessibility → Icon Rain)");
+        a11yStatus.setText((accessibilityOn() ? "✅ " : "❌ ") + "Lock screen effect (Accessibility → NotiFall)");
         Prefs p = Prefs.load(this);
         appsSummary.setText(p.appMode == Prefs.APPS_ALL ? "Every app"
                 : "Only " + Prefs.selected(this).size() + " chosen app(s)");

@@ -1,4 +1,4 @@
-package dev.iconrain;
+package dev.bestlock.notifall;
 
 import android.app.Activity;
 import android.app.AlertDialog;

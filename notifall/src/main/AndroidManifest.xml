@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Android 14+: needed for a wake lock to switch the screen on -->
     <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
 
@@ -33,6 +34,15 @@
             android:name=".AppsActivity"
             android:label="Choose apps"
             android:exported="false" />
+
+        <receiver
+            android:name=".RebindReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Hears about new notifications -->
         <service

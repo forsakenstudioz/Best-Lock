@@ -4,17 +4,20 @@ An open-source, Good Lock–style customisation suite for Xiaomi **HyperOS** (an
 
 > Not affiliated with Samsung or Xiaomi. Best Lock is an independent project that brings similar *kinds* of customisation to non-Samsung phones.
 
+Like Good Lock, each module is its own small app, so you install only the ones you want.
+
 ## Modules
 
-| Module | Status | What it does |
+| Module | Folder | What it does |
 |---|---|---|
-| **Icon Rain** | ✅ Working | When a notification arrives, that app's icon rains across the lock screen |
+| **NotiFall** | [`notifall/`](notifall) | When a notification arrives, that app's icon falls across the lock screen |
+| **NotiVault** | [`notivault/`](notivault) | Saves every notification so you can search and reread them, even deleted messages |
 
 More modules are planned.
 
 ---
 
-## Icon Rain
+## NotiFall
 
 When a notification arrives, a shower of that app's icon (WhatsApp, Discord, …) falls across the lock screen for a few seconds.
 
@@ -27,8 +30,8 @@ When a notification arrives, a shower of that app's icon (WhatsApp, Discord, …
 - **Per-app settings:** each app can have its own style, amount and size
 - **Quiet hours:** no effect during set times, e.g. 23:00–07:00
 - **Pocket check:** skipped when the phone is in a pocket or face down
-- Skips silent notifications, ongoing ones (music, downloads) and anything Do Not Disturb blocks
-- **Recent notifications** log in the app shows what happened to each notification and why
+- Skips silent notifications, ongoing ones (music, downloads, ringing calls) and anything Do Not Disturb blocks
+- **Recent notifications** log that survives restarts and gives a reason for every skip
 
 ### How it works
 
@@ -37,24 +40,47 @@ When a notification arrives, a shower of that app's icon (WhatsApp, Discord, …
 - `RainView` is the particle engine for all styles.
 - HyperOS can wake the screen for a notification just before the app hears about it. `RainService` notices that the display hasn't actually turned on yet and uses dark mode, so the lock screen never flashes.
 
-### Requirements
+### Permissions
 
-- Android 10 (API 29) or newer
-- **Notification access** for Icon Rain
-- **Accessibility → Icon Rain lock screen effect** turned on
-- Android 14 and newer: **Turn screen on** permission for screen-off mode (Settings → Apps → Special app access → Turn screen on)
+- **Notification access**
+- **Accessibility → NotiFall lock screen effect**
+- Android 14 and newer: **Turn screen on** (Settings → Apps → Special app access → Turn screen on)
 
-### HyperOS notes
+---
 
-- If you install from an APK file, Android 13+ blocks the accessibility permission at first. Go to App info → ⋮ → **Allow restricted settings**, then turn it on.
-- To stop HyperOS from killing it, set Battery to **No restrictions** and turn on **Autostart**.
-- Installing over USB/adb needs Developer options → **Install via USB**.
-- Granting permissions over adb needs **USB debugging (Security settings)**:
+## NotiVault
+
+A history of every notification, kept privately on the phone.
+
+**Features**
+- Saves **every notification**. Chat apps that use Android's messaging style (WhatsApp, Telegram, Messages…) are saved **one message at a time**, so messages stay readable after the notification is cleared or the sender deletes them.
+- **Search** across titles, text, chat names and apps
+- **Filter by app**, with a count for each app
+- Tap an entry for the full text, plus **Copy**, **Open app** and **Delete**
+- **Keep for** 7 days, 30 days, 90 days, 1 year or forever
+- Optionally saves silent notifications and ongoing ones (music, downloads, calls)
+- **Exclude apps**, optionally deleting their saved history
+- **Fingerprint / PIN lock** for the app
+- Stored in on-device SQLite only. No internet permission, and backup is turned off (`allowBackup="false"`).
+
+### Permissions
+
+- **Notification access**
+
+---
+
+## HyperOS notes
+
+- **Installing from an APK file:** Android 13+ blocks the accessibility permission at first (NotiFall). Go to App info → ⋮ → **Allow restricted settings**.
+- **Keeping the apps running:** set Battery to **No restrictions**, turn on **Autostart**, and lock the app in recent apps (long-press its card → lock), so "clear all" doesn't kill it.
+- **Installing over USB/adb:** needs Developer options → **Install via USB**. The phone asks for confirmation the first time each app is installed.
+- **Granting permissions over adb:** needs **USB debugging (Security settings)**. Open each app once first, so Android connects its notification listener.
   ```
-  adb shell cmd notification allow_listener dev.iconrain/dev.iconrain.NotiListener
-  adb shell settings put secure enabled_accessibility_services dev.iconrain/dev.iconrain.RainService
+  adb shell cmd notification allow_listener dev.bestlock.notifall/dev.bestlock.notifall.NotiListener
+  adb shell cmd notification allow_listener dev.bestlock.notivault/dev.bestlock.notivault.VaultListener
+  adb shell settings put secure enabled_accessibility_services dev.bestlock.notifall/dev.bestlock.notifall.RainService
   adb shell settings put secure accessibility_enabled 1
-  adb shell appops set dev.iconrain TURN_SCREEN_ON allow
+  adb shell appops set dev.bestlock.notifall TURN_SCREEN_ON allow
   ```
 
 ## Building
@@ -63,7 +89,8 @@ Needs JDK 17 and the Android SDK (platform 36). Create `local.properties` with y
 
 ```
 ./gradlew assembleDebug          # Windows: gradlew.bat assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r notifall/build/outputs/apk/debug/notifall-debug.apk
+adb install -r notivault/build/outputs/apk/debug/notivault-debug.apk
 ```
 
 The project uses plain Java and the Android framework only, with no AndroidX or other dependencies.
