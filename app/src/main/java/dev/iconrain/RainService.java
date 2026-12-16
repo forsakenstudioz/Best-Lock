@@ -97,27 +97,27 @@ public class RainService extends AccessibilityService {
                     && (displayNotOnYet() || justWokenForNotification());
             if (systemWoke) screenOff = true;
             if (!screenOff) {
-                if (view == null && !showOverlay(false)) { EventLog.add(name, "failed: couldn't draw"); return; }
+                if (view == null && !showOverlay(false)) { EventLog.add(this, name, "failed: couldn't draw"); return; }
                 view.addBurst(art, p);
-                EventLog.add(name, Prefs.STYLE_NAMES[p.style] + " over lock screen");
+                EventLog.add(this, name, Prefs.STYLE_NAMES[p.style] + " over lock screen");
                 return;
             }
-            if (p.offMode == Prefs.OFF_NONE) { EventLog.add(name, "skipped: screen off"); return; }
+            if (p.offMode == Prefs.OFF_NONE) { EventLog.add(this, name, "skipped: screen off"); return; }
             final boolean woke = systemWoke;
             if (view != null) {                      // already raining: just add to it
                 view.addBurst(art, p);
-                EventLog.add(name, "added to current rain");
+                EventLog.add(this, name, "added to current rain");
                 return;
             }
             boolean dark = p.offMode == Prefs.OFF_DARK;
             // Put the (black) layer up first, so the lock screen never flashes
             // while we check the sensors / wake the screen.
-            if (!showOverlay(dark)) { EventLog.add(name, "failed: couldn't draw"); return; }
+            if (!showOverlay(dark)) { EventLog.add(this, name, "failed: couldn't draw"); return; }
             darkSession = dark;
             if (p.pocketCheck) {
                 PocketCheck.run(this, (covered, why) -> {
                     if (covered) {
-                        EventLog.add(name, why);
+                        EventLog.add(this, name, why);
                         darkSession = false;
                         removeOverlay();
                         if (woke) performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);   // screen back off
@@ -143,7 +143,7 @@ public class RainService extends AccessibilityService {
         boolean dark = p.offMode == Prefs.OFF_DARK;
         wake();
         main.postDelayed(() -> { if (view != null) view.addBurst(art, p); }, 250);
-        EventLog.add(name, Prefs.STYLE_NAMES[p.style] + (dark ? " (dark)" : " (woke screen)"));
+        EventLog.add(this, name, Prefs.STYLE_NAMES[p.style] + (dark ? " (dark)" : " (woke screen)"));
     }
 
     private boolean showOverlay(boolean dark) {

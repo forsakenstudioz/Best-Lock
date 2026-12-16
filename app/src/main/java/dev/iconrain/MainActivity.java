@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable refreshLog = new Runnable() {
         @Override public void run() {
-            logView.setText(EventLog.text());
+            logView.setText(EventLog.text(MainActivity.this));
             main.postDelayed(this, 1000);
         }
     };
@@ -117,7 +117,9 @@ public class MainActivity extends Activity {
         header("Recent notifications");
         logView = text("", 13);
         logView.setTypeface(Typeface.MONOSPACE);
+        logView.setTextIsSelectable(true);
         root.addView(logView);
+        root.addView(button("Clear list", v -> { EventLog.clear(this); logView.setText(EventLog.text(this)); }));
     }
 
     @Override
