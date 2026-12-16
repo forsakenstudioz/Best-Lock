@@ -1,0 +1,15 @@
+# Gradle / build output
+.gradle/
+build/
+*/build/
+
+# Machine-specific
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Signing keys: never commit
+*.jks
+*.keystore
+keystore.properties

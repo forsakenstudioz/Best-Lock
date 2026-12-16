@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Icon Rain</string>
+    <string name="a11y_label">Icon Rain lock screen effect</string>
+    <string name="a11y_desc">Draws a see-through layer of falling app icons over the lock screen when a notification arrives. It does not read the screen or your notifications\' content, and touches pass straight through.</string>
+</resources>
