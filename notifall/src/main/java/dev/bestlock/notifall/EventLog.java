@@ -2,7 +2,6 @@ package dev.bestlock.notifall;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.util.Log;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -31,7 +30,7 @@ public final class EventLog {
     public static synchronized void add(Context c, String app, String what) {
         ensure(c);
         String line = fmt.format(new Date()) + "  " + app + ": " + what;
-        Log.i("NotiFall", line);
+        DiagLog.i(app + ": " + what);   // app name and what we did only, never message text
         lines.add(0, line);
         while (lines.size() > MAX) lines.remove(lines.size() - 1);
         store.edit().putString("lines", String.join("\n", lines)).apply();

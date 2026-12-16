@@ -31,22 +31,29 @@ public class VaultListener extends NotificationListenerService {
     @Override
     public void onListenerConnected() {
         connected = true;
+        DiagLog.i("listening for notifications");
         // Save whatever is already in the shade when we (re)connect
         try {
             StatusBarNotification[] active = getActiveNotifications();
             if (active != null) for (StatusBarNotification sbn : active) save(sbn);
-        } catch (Exception ignored) { }
+        } catch (Exception e) {
+            DiagLog.e("couldn't save the notifications already showing", e);
+        }
     }
 
     @Override
     public void onListenerDisconnected() {
         connected = false;
+        DiagLog.i("listener disconnected, asking to reconnect");
         requestRebind(new ComponentName(this, VaultListener.class));
     }
 
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
-        try { save(sbn); } catch (Exception ignored) { }
+        try { save(sbn); } catch (Exception e) {
+            // Package name only: the log must never hold message content
+            DiagLog.e("couldn't save a notification from " + sbn.getPackageName(), e);
+        }
     }
 
     private void save(StatusBarNotification sbn) {
@@ -112,6 +119,7 @@ public class VaultListener extends NotificationListenerService {
         }
 
         if (any) {
+            DiagLog.i("saved from " + pkg + (msgs != null && msgs.length > 0 ? " (chat, " + msgs.length + " in notification)" : ""));
             cleanupIfDue();
             VaultDb.changed();
         }

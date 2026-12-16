@@ -10,6 +10,8 @@ Like Good Lock, each module is its own small app, so you install only the ones y
 
 Get the APKs from the **[latest release](https://github.com/forsakenstudioz/Best-Lock/releases/latest)**: `NotiFall.apk` and `NotiVault.apk`. Open the downloaded file on your phone and allow "Install unknown apps" for your browser or file manager when Android asks. Both need Android 10 or newer.
 
+**Found a bug?** Tap **Send bug report** (NotiFall: bottom of the main screen; NotiVault: Settings) and send it to the developer. The report shows everything in it before you share it: what the app did, your phone model and the app's settings. It never contains message text or who sent it.
+
 ## Modules
 
 | Module | Folder | What it does |

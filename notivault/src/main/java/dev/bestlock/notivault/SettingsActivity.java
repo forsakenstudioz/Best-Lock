@@ -80,6 +80,24 @@ public class SettingsActivity extends Activity {
         header("Permission");
         root.addView(button("Notification access settings", v ->
                 startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))));
+
+        header("Something not working?");
+        root.addView(text("Send a bug report to the developer. You'll see everything in it first. "
+                + "It never includes your messages or who sent them.", 14));
+        root.addView(button("Send bug report", v -> DiagLog.share(this, state())));
+    }
+
+    /** Permissions and settings for the bug report. Counts only, no notification content. */
+    private String state() {
+        String listeners = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+        boolean access = listeners != null && listeners.contains(
+                new android.content.ComponentName(this, VaultListener.class).flattenToString());
+        return "Notification access: " + (access ? "on" : "OFF")
+                + (VaultListener.connected ? ", connected" : ", not connected") + "\n"
+                + "Saved: " + VaultDb.get(this).count() + " notifications\n"
+                + "Settings: keepDays=" + VaultPrefs.keepDays(this) + " saveSilent=" + VaultPrefs.saveSilent(this)
+                + " saveOngoing=" + VaultPrefs.saveOngoing(this) + " lock=" + VaultPrefs.lock(this)
+                + " excludedApps=" + VaultPrefs.excluded(this).size();
     }
 
     @Override

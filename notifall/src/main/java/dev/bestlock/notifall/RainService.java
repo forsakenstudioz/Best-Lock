@@ -64,6 +64,7 @@ public class RainService extends AccessibilityService {
         if (d != null) lastDisplayState = d.getState();
         dm.registerDisplayListener(displayListener, main);
         instance = this;
+        DiagLog.i("accessibility service connected");
     }
 
     /** Screen just came on by itself (not by the user) while the phone is locked. */
@@ -78,6 +79,7 @@ public class RainService extends AccessibilityService {
 
     @Override
     public void onDestroy() {
+        DiagLog.i("accessibility service stopped");
         instance = null;
         if (dm != null) dm.unregisterDisplayListener(displayListener);
         removeOverlay();
@@ -178,6 +180,7 @@ public class RainService extends AccessibilityService {
             wm.addView(view, lp);
             return true;
         } catch (Exception e) {
+            DiagLog.e("couldn't add the rain layer (dark=" + dark + ")", e);
             view = null;
             return false;
         }

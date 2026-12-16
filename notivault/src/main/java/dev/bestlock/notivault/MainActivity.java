@@ -56,6 +56,16 @@ public class MainActivity extends Activity {
     private EditText search;
     private TextView countView;
     private LinearLayout banner;
+    private TextView bannerText;
+    private Button grant;
+    private final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** Access is on but Android hasn't connected us (HyperOS can skip this after an update). */
+    private final Runnable checkConnected = () -> {
+        if (!accessOn() || VaultListener.connected) return;
+        DiagLog.i("notification access is on, but the listener is still not connected");
+        showBanner("NotiVault isn't receiving notifications right now. This can happen after an update. "
+                + "To fix it, turn NotiVault's notification access off and on again.", "Open notification access");
+    };
     private String filterPkg;
     private boolean unlocked;
 
@@ -84,15 +94,13 @@ public class MainActivity extends Activity {
         top.addView(settings);
         root.addView(top);
 
-        // Shown while notification access is off
+        // Shown while notification access is off, or on but not connected
         banner = new LinearLayout(this);
         banner.setOrientation(LinearLayout.VERTICAL);
-        TextView bt = new TextView(this);
-        bt.setText("NotiVault needs notification access to save your notifications.");
-        bt.setPadding(0, dp(8), 0, dp(4));
-        banner.addView(bt);
-        Button grant = new Button(this);
-        grant.setText("Turn on notification access");
+        bannerText = new TextView(this);
+        bannerText.setPadding(0, dp(8), 0, dp(4));
+        banner.addView(bannerText);
+        grant = new Button(this);
         grant.setAllCaps(false);
         grant.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
         banner.addView(grant);
@@ -150,8 +158,13 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         boolean on = accessOn();
-        banner.setVisibility(on ? View.GONE : View.VISIBLE);
-        if (on && !VaultListener.connected) RebindReceiver.rebind(this);
+        if (on) banner.setVisibility(View.GONE);
+        else showBanner("NotiVault needs notification access to save your notifications.", "Turn on notification access");
+        if (on && !VaultListener.connected) {
+            RebindReceiver.rebind(this);
+            ui.removeCallbacks(checkConnected);
+            ui.postDelayed(checkConnected, 4000);     // give Android a moment to reconnect us
+        }
         VaultDb.onChange = () -> runOnUiThread(this::reload);
         if (VaultPrefs.lock(this) && !unlocked) authenticate();
         else reload();
@@ -161,6 +174,13 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         VaultDb.onChange = null;
+        ui.removeCallbacks(checkConnected);
+    }
+
+    private void showBanner(String text, String button) {
+        bannerText.setText(text);
+        grant.setText(button);
+        banner.setVisibility(View.VISIBLE);
     }
 
     @Override

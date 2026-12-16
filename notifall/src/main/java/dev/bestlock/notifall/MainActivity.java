@@ -120,6 +120,25 @@ public class MainActivity extends Activity {
         logView.setTextIsSelectable(true);
         root.addView(logView);
         root.addView(button("Clear list", v -> { EventLog.clear(this); logView.setText(EventLog.text(this)); }));
+
+        header("Something not working?");
+        root.addView(text("Send a bug report to the developer. You'll see everything in it first. "
+                + "It never includes message text.", 14));
+        root.addView(button("Send bug report", v -> DiagLog.share(this, state())));
+    }
+
+    /** Permissions and settings for the bug report. No notification content. */
+    private String state() {
+        Prefs p = Prefs.load(this);
+        return "Notification access: " + (notificationAccessOn() ? "on" : "OFF") + "\n"
+                + "Accessibility (lock screen effect): " + (accessibilityOn() ? "on" : "OFF")
+                + (RainService.get() != null ? ", running" : ", not running") + "\n"
+                + "Settings: style=" + Prefs.STYLE_NAMES[p.style] + " direction=" + p.direction
+                + " amount=" + p.amount + " size=" + p.sizeDp + " speed=" + p.speed
+                + " lasts=" + p.durationSec + "s rotation=" + p.rotation + " glow=" + p.glow + " blur=" + p.blur + "\n"
+                + "When: onlyLocked=" + p.onlyLocked + " screenOff=" + p.offMode + " pocketCheck=" + p.pocketCheck
+                + " quiet=" + p.quiet + " (" + hm(p.quietStart) + "-" + hm(p.quietEnd) + ")\n"
+                + "Apps: " + (p.appMode == Prefs.APPS_ALL ? "all" : Prefs.selected(this).size() + " chosen");
     }
 
     @Override

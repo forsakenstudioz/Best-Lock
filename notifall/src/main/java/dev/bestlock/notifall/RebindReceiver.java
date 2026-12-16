@@ -13,8 +13,11 @@ import android.service.notification.NotificationListenerService;
 public class RebindReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
+        DiagLog.i("asking to reconnect after " + i.getAction());
         try {
             NotificationListenerService.requestRebind(new ComponentName(c, NotiListener.class));
-        } catch (Exception ignored) { }   // throws if notification access is off
+        } catch (Exception e) {   // throws if notification access is off
+            DiagLog.i("reconnect refused (is notification access off?): " + e.getClass().getSimpleName());
+        }
     }
 }
