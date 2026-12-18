@@ -5,11 +5,13 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -42,6 +44,14 @@ public class RainActivity extends Activity {
         super.onCreate(b);
         setShowWhenLocked(true);
         setTurnScreenOn(true);
+        // No opening/closing zoom (HyperOS animates even with the theme's animation off):
+        // the edge of the lock screen would show around it for a moment.
+        if (Build.VERSION.SDK_INT >= 34) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0);
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0);
+        } else {
+            overridePendingTransition(0, 0);
+        }
         dark = Rain.pendingDark;
 
         WindowManager.LayoutParams lp = getWindow().getAttributes();
@@ -83,7 +93,7 @@ public class RainActivity extends Activity {
     void add(Icons.Art art, Prefs p) {
         if (view == null) return;
         // Give the screen a moment to light up, so the first icons aren't missed.
-        main.postDelayed(() -> { if (view != null) view.addBurst(art, p); }, 150);
+        main.postDelayed(() -> { if (view != null) view.addBurst(art, p); }, 50);
     }
 
     @Override
@@ -97,6 +107,18 @@ public class RainActivity extends Activity {
         super.onStop();
         // Left (unlocked, another app came up…). Ignore a stop during the opening itself.
         if (resumedAt != 0 && SystemClock.uptimeMillis() - resumedAt > 800) finish();
+    }
+
+    /** In a pocket or face down: no icons, stay black and let the screen go off. */
+    void pocketed() {
+        if (view == null) return;
+        main.removeCallbacksAndMessages(null);
+        view = null;
+        View black = new View(this);
+        black.setBackgroundColor(0xFF000000);
+        setContentView(black);
+        shortenScreenTimeout();
+        main.postDelayed(this::finish, HOLD_MAX_MS);
     }
 
     private void onRainFinished() {

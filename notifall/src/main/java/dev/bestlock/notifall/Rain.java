@@ -50,6 +50,7 @@ public final class Rain {
     static boolean pendingDark;
     static RainActivity activity;          // set while it's on screen
     private static long openingSince;      // waiting for RainActivity to appear
+    private static boolean coveredBeforeOpen;  // pocket check said "covered" before it appeared
     private static String openingName;
 
     private static RainView overlay;       // unlocked: overlay layer
@@ -156,8 +157,18 @@ public final class Rain {
         if (p.offMode == Prefs.OFF_NONE) { EventLog.add(c, name, "skipped: screen off"); return; }
         boolean dark = p.offMode == Prefs.OFF_DARK;
         String how = dark ? " (dark)" : " (woke screen)";
-        // Check the sensors before anything lights up.
-        if (p.pocketCheck) {
+        if (dark && p.pocketCheck) {
+            // Dark: open at once (black, nothing to see) and check the sensors meanwhile,
+            // so the effect isn't half a second behind the system's own lock screen.
+            open(c, art, p, name, true, how);
+            PocketCheck.run(c, (covered, why) -> {
+                if (!covered) return;
+                EventLog.add(c, name, why);
+                if (activity != null) activity.pocketed();
+                else coveredBeforeOpen = true;
+            });
+        } else if (p.pocketCheck) {
+            // Lighting up the lock screen: check the sensors first.
             PocketCheck.run(c, (covered, why) -> {
                 if (covered) EventLog.add(c, name, why);
                 else open(c, art, p, name, dark, how);
@@ -186,6 +197,7 @@ public final class Rain {
         pending.clear();
         pending.add(new Burst(art, p));
         pendingDark = dark;
+        coveredBeforeOpen = false;
         openingSince = SystemClock.uptimeMillis();
         openingName = name;
 
@@ -225,6 +237,11 @@ public final class Rain {
         a.getSystemService(NotificationManager.class).cancel(NOTIF_ID);
         List<Burst> out = new ArrayList<>(pending);
         pending.clear();
+        if (coveredBeforeOpen) {
+            coveredBeforeOpen = false;
+            a.pocketed();
+            out.clear();
+        }
         return out;
     }
 
