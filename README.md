@@ -42,15 +42,20 @@ When a notification arrives, a shower of that app's icon (WhatsApp, Discord, …
 ### How it works
 
 - `NotiListener` is a `NotificationListenerService`. It hears new notifications and applies the filters.
-- `RainService` is an `AccessibilityService` used **only** for its overlay window type, which Android draws above the lock screen. It doesn't read screen content (`canRetrieveWindowContent="false"`), and its window ignores touches unless it's in dark mode.
+- `Rain` decides where each effect is drawn. **No accessibility service is used**, so Google Pay, PhonePe and banking apps work normally alongside NotiFall.
+  - Phone locked or screen off: `RainActivity`, a see-through full-screen page allowed over the lock screen. A silent full-screen notification opens it, the way alarm and call screens open, and is removed as soon as the page is up.
+  - Phone unlocked: a see-through "display over other apps" layer that touches pass through.
 - `RainView` is the particle engine for all styles.
-- HyperOS can wake the screen for a notification just before the app hears about it. `RainService` notices that the display hasn't actually turned on yet and uses dark mode, so the lock screen never flashes.
+- HyperOS can wake the screen for a notification just before the app hears about it. `Rain` notices that the screen has only just come on and still uses dark mode, so the lock screen never flashes. After a dark rain the screen is asked to time out at once.
+- While the effect is on the lock screen, Android shows the wallpaper behind it rather than the clock and notifications; they come back when the effect ends.
 
 ### Permissions
 
 - **Notification access**
-- **Accessibility → NotiFall lock screen effect**
-- Android 14 and newer: **Turn screen on** (Settings → Apps → Special app access → Turn screen on)
+- **Notifications** (allowed by default; NotiFall's own are silent and removed straight away)
+- **Full-screen notifications** (Settings → Apps → Special app access → Full screen notifications)
+- Optional, only for the effect while the phone is unlocked: **Display over other apps**
+- On Xiaomi / HyperOS: turn on **Autostart** for NotiFall (Security → Permissions → Autostart) and lock it in Recents, or HyperOS stops it and it misses notifications.
 
 ---
 

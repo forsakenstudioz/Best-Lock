@@ -71,10 +71,8 @@ public class NotiListener extends NotificationListenerService {
         if (last != null && now - last < SAME_APP_COOLDOWN_MS) { EventLog.add(this, name, "skipped: just rained for this app"); return; }
         lastRain.put(pkg, now);
 
-        RainService svc = RainService.get();
-        if (svc == null) { EventLog.add(this, name, "skipped: accessibility switch is off"); return; }
         Icons.Art art = Icons.forPackage(this, pkg, info, n.color);
         if (art == null) { EventLog.add(this, name, "skipped: couldn't load icon"); return; }
-        svc.rain(art, p, name);
+        Rain.start(this, art, p, name);
     }
 }

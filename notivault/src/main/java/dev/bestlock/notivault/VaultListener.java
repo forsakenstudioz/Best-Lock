@@ -59,6 +59,8 @@ public class VaultListener extends NotificationListenerService {
     private void save(StatusBarNotification sbn) {
         String pkg = sbn.getPackageName();
         if (pkg.equals(getPackageName()) || pkg.equals("android") || pkg.equals("com.android.systemui")) return;
+        // NotiFall's own trigger for its lock screen effect: removed straight away, nothing to keep.
+        if (pkg.equals("dev.bestlock.notifall")) return;
         Set<String> excluded = VaultPrefs.excluded(this);
         if (excluded.contains(pkg)) return;
 
