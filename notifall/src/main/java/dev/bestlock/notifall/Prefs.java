@@ -17,7 +17,13 @@ public final class Prefs {
     public static final int STYLE_BUBBLES = 2;
     public static final int STYLE_SPARKLE = 3;
     public static final int STYLE_BURST = 4;
-    public static final String[] STYLE_NAMES = {"Rain", "Snow", "Bubbles", "Sparkle", "Burst"};
+    public static final int STYLE_FIREWORKS = 5;
+    public static final int STYLE_FOUNTAIN = 6;
+    public static final int STYLE_BOUNCE = 7;
+    public static final int STYLE_VORTEX = 8;
+    public static final int STYLE_CONFETTI = 9;
+    public static final String[] STYLE_NAMES = {"Rain", "Snow", "Bubbles", "Sparkle", "Burst",
+            "Fireworks", "Fountain", "Bounce", "Vortex", "Confetti"};
 
     public static final int OFF_DARK = 0;  // black screen, only icons glow, screen off again after
     public static final int OFF_WAKE = 1;  // light up the lock screen and rain over it
