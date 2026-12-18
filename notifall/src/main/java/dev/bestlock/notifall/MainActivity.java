@@ -26,12 +26,16 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /** Settings screen: permissions, look and feel, rules, test buttons and a recent log. */
 public class MainActivity extends Activity {
 
-    private TextView notiStatus, postStatus, fullStatus, overlayStatus, logView, appsSummary;
+    private TextView setupSummary, logView, appsSummary;
+    private List<Setup.Step> steps;
+    private final List<TextView> stepViews = new ArrayList<>();
     private Button quietFrom, quietTo;
     private LinearLayout root;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -59,34 +63,21 @@ public class MainActivity extends Activity {
         root.addView(title);
         root.addView(text("When a notification arrives, that app's icon rains across your lock screen.", 14));
 
-        header("Permissions");
-        notiStatus = text("", 15);
-        root.addView(notiStatus);
-        root.addView(button("Open notification access", v ->
-                startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))));
-        postStatus = text("", 15);
-        root.addView(postStatus);
-        root.addView(button("Allow notifications", v -> {
-            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
-            } else {
-                startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
-            }
-        }));
-        fullStatus = text("", 15);
-        root.addView(fullStatus);
-        root.addView(button("Open full-screen notifications setting", v -> {
-            if (Build.VERSION.SDK_INT >= 34) {
-                startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                        Uri.parse("package:" + getPackageName())));
-            }
-        }));
-        overlayStatus = text("", 15);
-        root.addView(overlayStatus);
-        root.addView(button("Open display over other apps", v ->
-                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:" + getPackageName())))));
+        header("Setup");
+        setupSummary = text("", 15);
+        setupSummary.setTypeface(Typeface.DEFAULT_BOLD);
+        root.addView(setupSummary);
+        steps = Setup.steps();
+        for (Setup.Step st : steps) {
+            TextView t = text("", 15);
+            t.setPadding(0, dp(10), 0, 0);
+            root.addView(t);
+            stepViews.add(t);
+            TextView h = text(st.help, 13);
+            h.setAlpha(0.75f);
+            root.addView(h);
+            if (st.opener != null) root.addView(button("Open", v -> st.opener.open(this)));
+        }
         root.addView(text("No accessibility permission is used, so Google Pay, PhonePe and banking apps "
                 + "work normally.", 13));
 
@@ -155,10 +146,12 @@ public class MainActivity extends Activity {
     /** Permissions and settings for the bug report. No notification content. */
     private String state() {
         Prefs p = Prefs.load(this);
-        return "Notification access: " + (notificationAccessOn() ? "on" : "OFF") + "\n"
-                + "Notifications allowed: " + (postOn() ? "yes" : "NO") + "\n"
-                + "Full-screen notifications: " + (fullScreenOn() ? "on" : "OFF") + "\n"
-                + "Display over other apps: " + (Settings.canDrawOverlays(this) ? "on" : "off") + "\n"
+        StringBuilder setup = new StringBuilder("Brand: " + Setup.brand() + "\n");
+        String[] names = {"ok", "MISSING", "unknown"};
+        for (Setup.Step st : Setup.steps()) {
+            setup.append(st.title).append(": ").append(names[st.status(this)]).append('\n');
+        }
+        return setup
                 + "Settings: style=" + Prefs.STYLE_NAMES[p.style] + " direction=" + p.direction
                 + " amount=" + p.amount + " size=" + p.sizeDp + " speed=" + p.speed
                 + " lasts=" + p.durationSec + "s rotation=" + p.rotation + " glow=" + p.glow + " blur=" + p.blur + "\n"
@@ -170,11 +163,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        notiStatus.setText((notificationAccessOn() ? "✅ " : "❌ ") + "Notification access");
-        postStatus.setText((postOn() ? "✅ " : "❌ ") + "Notifications allowed (opens the effect, silent)");
-        fullStatus.setText((fullScreenOn() ? "✅ " : "❌ ") + "Full-screen notifications (effect over the lock screen)");
-        overlayStatus.setText((Settings.canDrawOverlays(this) ? "✅ " : "➖ ")
-                + "Display over other apps (only for the effect while unlocked)");
+        int missing = 0;
+        for (int i = 0; i < steps.size(); i++) {
+            Setup.Step st = steps.get(i);
+            int status = st.status(this);
+            if (st.required && status == Setup.MISSING) missing++;
+            String mark = status == Setup.OK ? "✅ " : status == Setup.MISSING ? (st.required ? "❌ " : "⚠️ ") : "➖ ";
+            stepViews.get(i).setText(mark + st.title + (st.required ? "" : " (optional)"));
+        }
+        setupSummary.setText(missing == 0 ? "✅ All set" : "❌ " + missing + " step(s) left before NotiFall can work");
         Prefs p = Prefs.load(this);
         appsSummary.setText(p.appMode == Prefs.APPS_ALL ? "Every app"
                 : "Only " + Prefs.selected(this).size() + " chosen app(s)");
@@ -203,19 +200,8 @@ public class MainActivity extends Activity {
         return String.format(Locale.US, "%02d:%02d", minutes / 60, minutes % 60);
     }
 
-    private boolean notificationAccessOn() {
-        String s = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
-        return s != null && s.contains(new ComponentName(this, NotiListener.class).flattenToString());
-    }
 
-    private boolean postOn() {
-        return getSystemService(NotificationManager.class).areNotificationsEnabled();
-    }
 
-    private boolean fullScreenOn() {
-        return Build.VERSION.SDK_INT < 34
-                || getSystemService(NotificationManager.class).canUseFullScreenIntent();
-    }
 
     // ---- small UI helpers ----
 
