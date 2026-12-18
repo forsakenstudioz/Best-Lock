@@ -56,9 +56,10 @@ public class RainActivity extends Activity {
 
         WindowManager.LayoutParams lp = getWindow().getAttributes();
         lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-        if (dark) {
-            lp.screenBrightness = 0f;              // lowest backlight while the icons glow
-        } else {
+        // No screenBrightness override in dark mode: it only applies once the window has
+        // focus (~0.8 s after the screen wakes), so the rain went from bright to dim halfway.
+        // The black background costs nothing on AMOLED anyway.
+        if (!dark) {
             // Let touches fall through to the lock screen.
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
         }
