@@ -18,6 +18,7 @@ Get the APKs from the **[latest release](https://github.com/forsakenstudioz/Best
 |---|---|---|
 | **NotiFall** | [`notifall/`](notifall) | When a notification arrives, that app's icon falls across the lock screen |
 | **NotiVault** | [`notivault/`](notivault) | Saves every notification so you can search and reread them, even deleted messages |
+| **SoundPick** | [`soundpick/`](soundpick) | Choose where sound plays (speaker, wired, any Bluetooth, or several at once) and keep Bluetooth in sync |
 
 More modules are planned.
 
@@ -80,17 +81,20 @@ A history of every notification, kept privately on the phone.
 
 ---
 
+## SoundPick
+
+Pick where music and videos play without disconnecting anything: phone speaker, wired headphones, USB audio, any connected Bluetooth device, or several at once. **Sync** delays the speaker and wired headphones to match Bluetooth, with automatic calibration or by ear, remembered per Bluetooth device. Quick settings tile and home screen widget. Needs Android 11+ and a one-time setup with Wireless debugging (no computer needed). Details: [`soundpick/README.md`](soundpick/README.md).
+
+---
+
 ## HyperOS notes
 
-- **Installing from an APK file:** Android 13+ blocks the accessibility permission at first (NotiFall). Go to App info → ⋮ → **Allow restricted settings**.
 - **Keeping the apps running:** set Battery to **No restrictions**, turn on **Autostart**, and lock the app in recent apps (long-press its card → lock), so "clear all" doesn't kill it.
 - **Installing over USB/adb:** needs Developer options → **Install via USB**. The phone asks for confirmation the first time each app is installed.
 - **Granting permissions over adb:** needs **USB debugging (Security settings)**. Open each app once first, so Android connects its notification listener.
   ```
   adb shell cmd notification allow_listener dev.bestlock.notifall/dev.bestlock.notifall.NotiListener
   adb shell cmd notification allow_listener dev.bestlock.notivault/dev.bestlock.notivault.VaultListener
-  adb shell settings put secure enabled_accessibility_services dev.bestlock.notifall/dev.bestlock.notifall.RainService
-  adb shell settings put secure accessibility_enabled 1
   adb shell appops set dev.bestlock.notifall TURN_SCREEN_ON allow
   ```
 
@@ -102,6 +106,9 @@ Needs JDK 17 and the Android SDK (platform 36). Create `local.properties` with y
 ./gradlew assembleDebug          # Windows: gradlew.bat assembleDebug
 adb install -r notifall/build/outputs/apk/debug/notifall-debug.apk
 adb install -r notivault/build/outputs/apk/debug/notivault-debug.apk
+adb install -r soundpick/build/outputs/apk/debug/soundpick-debug.apk
 ```
+
+Developers and AI assistants: start with [`AGENTS.md`](AGENTS.md).
 
 The project uses plain Java and the Android framework only, with no AndroidX or other dependencies.
