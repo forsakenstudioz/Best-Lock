@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A speaker sending sound down one of three paths -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M30,46h8l12,-10v36l-12,-10h-8z" />
+    <path android:strokeColor="#66FFFFFF" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M58,46L74,38 M58,62L74,70" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M58,54H76" />
+    <path android:fillColor="#66FFFFFF" android:pathData="M78,38m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+    <path android:fillColor="#66FFFFFF" android:pathData="M78,70m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M80,54m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+</vector>

@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing. The key is kept outside the repo, next to it in ../release-keys
+// (or wherever RELEASE_KEY_PROPERTIES points). Without it, release builds are unsigned.
+def keyProps = new Properties()
+def keyFile = file(System.getenv('RELEASE_KEY_PROPERTIES') ?: '../../release-keys/keystore.properties')
+if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
+
+android {
+    namespace 'dev.bestlock.soundpick'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'dev.bestlock.soundpick'
+        minSdk 30
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        if (keyProps['storeFile']) {
+            release {
+                storeFile file(keyProps['storeFile'])
+                storePassword keyProps['storePassword']
+                keyAlias keyProps['keyAlias']
+                keyPassword keyProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keyProps['storeFile']) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
