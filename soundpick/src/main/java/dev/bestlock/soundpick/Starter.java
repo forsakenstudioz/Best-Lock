@@ -44,7 +44,16 @@ public final class Starter {
      * for 7 days; connecting now and then keeps it.
      */
     static synchronized String start(Context c, Progress p, boolean keepAlive) {
-        if (p == null) p = t -> { };
+        Progress shown = p == null ? t -> { } : p;
+        String r = startLogged(c, t -> {
+            android.util.Log.i("SoundPick", "start: " + t);
+            shown.step(t);
+        }, keepAlive);
+        android.util.Log.i("SoundPick", "start result: " + (r == null ? "helper running" : r));
+        return r;
+    }
+
+    private static String startLogged(Context c, Progress p, boolean keepAlive) {
         String ping = Helper.send("PING");
         android.util.Log.i("SoundPick", "helper says: " + ping);
         boolean current = ping != null && ping.equals("OK " + Server.VERSION);
@@ -90,8 +99,13 @@ public final class Starter {
             SystemClock.sleep(2500);
         }
         p.step("Connecting to Wireless debugging\u2026");
-        int port = AdbServices.find(c, AdbServices.CONNECT, 10000);
-        if (port < 0) return "Couldn't reach Wireless debugging. It needs Wi-Fi: is the phone connected to Wi-Fi?";
+        int port = AdbServices.find(c, AdbServices.CONNECT, 4000);
+        if (port < 0) {
+            p.step("Looking for Wireless debugging\u2026");
+            port = AdbServices.probe(20000);
+        }
+        if (port < 0) return onWifi(c) ? "Couldn't reach Wireless debugging. Is it switched on in Developer options?"
+                : "Wireless debugging needs Wi-Fi: connect to any Wi-Fi (no internet needed), then try again.";
         try {
             p.step("Starting the helper\u2026");
             AdbShell.run(c, port, cmd);

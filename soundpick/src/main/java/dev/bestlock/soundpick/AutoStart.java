@@ -52,9 +52,7 @@ public class AutoStart extends BroadcastReceiver {
         public boolean onStartJob(JobParameters params) {
             boolean keepAlive = params.getJobId() == KEEP_ALIVE;
             new Thread(() -> {
-                String err = Starter.start(getApplicationContext(),
-                        t -> android.util.Log.i("SoundPick", "job: " + t), keepAlive);
-                android.util.Log.i("SoundPick", "job result: " + (err == null ? "ok" : err));
+                String err = Starter.start(getApplicationContext(), null, keepAlive);   // logs its own steps
                 if (err == null) {
                     tries = 0;
                     Helper.changed();

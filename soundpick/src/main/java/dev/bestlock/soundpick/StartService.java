@@ -67,9 +67,7 @@ public class StartService extends Service {
             return START_NOT_STICKY;
         }
         new Thread(() -> {
-            String err = Starter.start(getApplicationContext(),
-                    t -> android.util.Log.i("SoundPick", "start: " + t), keepAlive);
-            android.util.Log.i("SoundPick", "start result: " + (err == null ? "helper running" : err));
+            String err = Starter.start(getApplicationContext(), null, keepAlive);   // logs its own steps
             if (err == null) Helper.changed();
             else if (!keepAlive) AutoStart.retryLater(getApplicationContext());
             stopForeground(STOP_FOREGROUND_REMOVE);
