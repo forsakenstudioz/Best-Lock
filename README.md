@@ -18,7 +18,7 @@ Get the APKs from the **[latest release](https://github.com/forsakenstudioz/Best
 |---|---|---|
 | **NotiFall** | [`notifall/`](notifall) | When a notification arrives, that app's icon falls across the lock screen |
 | **NotiVault** | [`notivault/`](notivault) | Saves every notification so you can search and reread them, even deleted messages |
-| **SoundPick** | [`soundpick/`](soundpick) | Choose where sound plays (speaker, wired, any Bluetooth, or several at once) and keep Bluetooth in sync |
+| **SoundPick** | [own repo](https://github.com/forsakenstudioz/sound-pick) | Choose where sound plays (speaker, wired, any Bluetooth, or several at once) and keep Bluetooth in sync. Download it from [its releases](https://github.com/forsakenstudioz/sound-pick/releases/latest) |
 
 More modules are planned.
 
@@ -81,12 +81,6 @@ A history of every notification, kept privately on the phone.
 
 ---
 
-## SoundPick
-
-Pick where music and videos play without disconnecting anything: phone speaker, wired headphones, USB audio, any connected Bluetooth device, or several at once. **Sync** delays the speaker and wired headphones to match Bluetooth, with automatic calibration or by ear, remembered per Bluetooth device. Quick settings tile and home screen widget. Needs Android 11+ and a one-time setup with Wireless debugging (no computer needed). Details: [`soundpick/README.md`](soundpick/README.md).
-
----
-
 ## HyperOS notes
 
 - **Keeping the apps running:** set Battery to **No restrictions**, turn on **Autostart**, and lock the app in recent apps (long-press its card → lock), so "clear all" doesn't kill it.
@@ -106,7 +100,6 @@ Needs JDK 17 and the Android SDK (platform 36). Create `local.properties` with y
 ./gradlew assembleDebug          # Windows: gradlew.bat assembleDebug
 adb install -r notifall/build/outputs/apk/debug/notifall-debug.apk
 adb install -r notivault/build/outputs/apk/debug/notivault-debug.apk
-adb install -r soundpick/build/outputs/apk/debug/soundpick-debug.apk
 ```
 
 Developers and AI assistants: start with [`AGENTS.md`](AGENTS.md).

@@ -12,15 +12,14 @@ phones). Each module is its own app with its own package, versions and Play Stor
 |---|---|---|---|---|
 | `notifall/` | `dev.bestlock.notifall` | 10 (API 29) | App icons rain over the lock screen when a notification arrives | README.md, notifall/PRIVACY.md |
 | `notivault/` | `dev.bestlock.notivault` | 10 (API 29) | Notification history, searchable, kept on the phone | README.md |
-| `soundpick/` | `dev.bestlock.soundpick` | 11 (API 30) | Choose where media plays (speaker / wired / any Bluetooth / several at once), Bluetooth sync | soundpick/README.md, soundpick/PRIVACY.md, soundpick/STORE.md |
 
 ## Code rules
 
 - Plain Java 17 + the Android framework only. **No AndroidX, no Kotlin, no third-party libraries.**
   UIs are built in code (no layout XML except widgets). Keep it that way unless the owner asks.
 - Write everything ourselves: the owner publishes these on the Play Store and doesn't want code
-  copied from other apps. Use only public platform APIs in app code; hidden APIs are used only by
-  SoundPick's helper, which runs as the adb shell (see soundpick/README.md).
+  copied from other apps. Use only public platform APIs in app code; no hidden APIs. (SoundPick, which
+  needs them, now has its own repo: https://github.com/forsakenstudioz/sound-pick.)
 - Comments explain *why* (platform quirks), not what. User-facing text is plain, friendly English.
 - Support light and dark mode (colours in `res/values` + `res/values-night`).
 
@@ -30,9 +29,9 @@ Needs JDK 17 and the Android SDK (platform 36). Set `ANDROID_HOME` (or `local.pr
 `JAVA_HOME` to a JDK 17.
 
 ```
-./gradlew :soundpick:assembleDebug        # Windows: gradlew.bat ...
+./gradlew :notivault:assembleDebug        # Windows: gradlew.bat ...
 ./gradlew :notifall:assembleDebug
-./gradlew :soundpick:bundleRelease        # signed .aab for the Play Store
+./gradlew :notifall:bundleRelease         # signed .aab for the Play Store
 ```
 
 Outputs: `<module>/build/outputs/apk/debug/<module>-debug.apk`,
@@ -52,11 +51,11 @@ Without it, release builds are unsigned. Never commit keys (`.gitignore` blocks 
 
 - Install debug builds with `adb install -r <apk>`. The phones used so far have the apps installed
   as **debug-signed** builds; a release-signed APK can't replace those
-  (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) without uninstalling first (which deletes the app's data
-  and, for SoundPick, its pairing).
+  (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) without uninstalling first (which deletes the app's
+  data).
 - Debug builds are debuggable, so `adb shell run-as <package> ...` can read/edit
   `shared_prefs/*.xml` for testing.
-- Logs: `adb logcat -s SoundPick SoundPickHelper NotiFall`.
+- Logs: `adb logcat -s NotiFall NotiVault`.
 - `uiautomator dump` can fail with "could not get idle state" while animations run; retry.
 - Ask the owner before anything disruptive on their phone (rebooting, uninstalling, changing
   system settings, moving their music to another output).
@@ -66,10 +65,10 @@ Without it, release builds are unsigned. Never commit keys (`.gitignore` blocks 
 - **Autostart** (Xiaomi app op `10008`): without it HyperOS blocks background starts, including
   `BOOT_COMPLETED`. Setting it with `adb shell appops set <pkg> 10008 allow` doesn't stick (and
   `install -r` resets it); only the switch in the Security app (`com.miui.securitycenter`,
-  `AutoStartManagementActivity`) sticks. Apps guide the user there (`Setup.java`, `Background.java`).
+  `AutoStartManagementActivity`) sticks. NotiFall guides the user there (`Setup.java`).
 - **Freezer** (GreezeManager / "millet"): HyperOS freezes background apps within seconds, even
-  during a JobScheduler job. Work that must finish runs in a short **foreground service**
-  (SoundPick `StartService`), or the app is whitelisted (`cmd deviceidle whitelist +<pkg>`).
+  during a JobScheduler job. Work that must finish runs in a short **foreground service**,
+  or the app is whitelisted (`cmd deviceidle whitelist +<pkg>`).
 - **SwipeUpClean** kills apps when Recents is cleared; locking the app in Recents helps.
 - `settings put secure`/`pm grant` over adb need Developer options → **USB debugging (Security
   settings)**; installing over adb needs **Install via USB**.
@@ -77,7 +76,7 @@ Without it, release builds are unsigned. Never commit keys (`.gitignore` blocks 
   Its network (mDNS) announcement is often missing, especially after a reboot.
 - Payment apps (Google Pay, PhonePe…) refuse to work while a sideloaded **accessibility service**
   is on, so none of these apps use one. Some banking/UPI apps also refuse to run while
-  **Developer options** is on (relevant to SoundPick's setup).
+  **Developer options** is on.
 
 ## Git
 

@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "BestLock"
-include ':notifall', ':notivault', ':soundpick'
+include ':notifall', ':notivault'
