@@ -69,7 +69,7 @@ jobs:
         working-directory: .
         run: |
           cd out
-          for f in *; do mv "$f" "$(echo "$f" | tr ' ' '-')"; done
+          for f in *' '*; do if [ -e "$f" ]; then mv "$f" "${f// /-}"; fi; done
           ls -la
           gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --latest=false \
             --title "NotiVault for PC ${GITHUB_REF_NAME#notivault-desktop-v}" \
