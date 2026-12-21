@@ -10,7 +10,7 @@
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.js\"",
     "dist:win": "electron-builder --win",
     "dist:linux": "electron-builder --linux"
   },
