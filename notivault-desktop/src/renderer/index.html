@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+  <title>NotiVault</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Lock screen, shown when a PIN is set -->
+  <section id="lock" class="lock" hidden>
+    <div class="lock-card">
+      <div class="logo big" aria-hidden="true"></div>
+      <h1>NotiVault is locked</h1>
+      <form id="lock-form">
+        <input id="lock-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter PIN" aria-label="PIN">
+        <button type="submit" class="primary">Unlock</button>
+      </form>
+      <p id="lock-error" class="error" hidden>That PIN isn't right. Try again.</p>
+    </div>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand"><div class="logo" aria-hidden="true"></div><span>NotiVault</span></div>
+      <nav id="apps" class="apps" aria-label="Apps"></nav>
+      <div class="side-foot">
+        <button id="open-settings" class="ghost">Settings</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <input id="search" type="search" placeholder="Search titles, messages and apps" aria-label="Search" spellcheck="false">
+        <div id="status" class="status" role="status"></div>
+      </header>
+      <div class="panes">
+        <section id="list" class="list" aria-label="Notifications" tabindex="-1"></section>
+        <section id="detail" class="detail" aria-label="Details"></section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="settings">
+    <form method="dialog" class="settings">
+      <header><h2>Settings</h2><button class="ghost icon" value="close" aria-label="Close">✕</button></header>
+
+      <label class="row"><span>Keep notifications for</span><select id="set-keep"></select></label>
+      <label class="row"><span>Pause saving</span><input id="set-paused" type="checkbox" class="switch"></label>
+      <label class="row"><span>Start NotiVault when I sign in</span><input id="set-login" type="checkbox" class="switch"></label>
+
+      <h3>Excluded apps</h3>
+      <p class="hint">Notifications from these apps are never saved.</p>
+      <div id="set-excluded" class="excluded"></div>
+
+      <h3>Lock</h3>
+      <p class="hint">Ask for a PIN whenever NotiVault is opened.</p>
+      <div class="row pin-row">
+        <input id="set-pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="New PIN (4–12 digits)" aria-label="New PIN">
+        <button type="button" id="save-pin">Set PIN</button>
+        <button type="button" id="remove-pin" class="ghost">Remove PIN</button>
+      </div>
+      <p id="pin-msg" class="hint"></p>
+
+      <h3>Your data</h3>
+      <p class="hint">Everything stays on this computer, in one file. NotiVault never goes online.</p>
+      <div class="row">
+        <button type="button" id="open-folder" class="ghost">Open data folder</button>
+        <button type="button" id="delete-all" class="danger">Delete all…</button>
+      </div>
+      <p id="about" class="hint about"></p>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

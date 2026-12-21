@@ -12,6 +12,7 @@ phones). Each module is its own app with its own package, versions and Play Stor
 |---|---|---|---|---|
 | `notifall/` | `dev.bestlock.notifall` | 10 (API 29) | App icons rain over the lock screen when a notification arrives | README.md, notifall/PRIVACY.md |
 | `notivault/` | `dev.bestlock.notivault` | 10 (API 29) | Notification history, searchable, kept on the phone | README.md |
+| `notivault-desktop/` | `dev.bestlock.notivault.desktop` | Windows 10+, Linux | NotiVault for PC (Electron, not Android: the Java/no-library rules below don't apply; it has no runtime dependencies) | notivault-desktop/README.md |
 
 ## Code rules
 
