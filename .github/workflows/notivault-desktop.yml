@@ -1,0 +1,76 @@
+# NotiVault for PC (notivault-desktop/): tests, a live Linux check, and Windows + Linux builds.
+# Push a tag named notivault-desktop-v* to publish a release with the builds attached.
+name: NotiVault desktop
+
+on:
+  push:
+    tags: ['notivault-desktop-v*']
+    paths: ['notivault-desktop/**', '.github/workflows/notivault-desktop.yml']
+  pull_request:
+    paths: ['notivault-desktop/**', '.github/workflows/notivault-desktop.yml']
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: notivault-desktop
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci || npm install
+      - run: npm test
+
+      - name: Live check with a real notification daemon
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dunst libnotify-bin xvfb dbus-x11
+          xvfb-run -a dbus-run-session -- sh -c 'dunst & sleep 1; node scripts/linux-live-check.mjs'
+
+      - name: Build Linux (AppImage + deb)
+        if: runner.os == 'Linux'
+        run: npm run dist:linux -- --publish never
+      - name: Build Windows (installer + portable)
+        if: runner.os == 'Windows'
+        run: npm run dist:win -- --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notivault-${{ runner.os }}
+          path: |
+            notivault-desktop/dist/*.AppImage
+            notivault-desktop/dist/*.deb
+            notivault-desktop/dist/*.exe
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/notivault-desktop-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish release (not marked latest, so the phone APKs stay the latest release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: .
+        run: |
+          cd out
+          for f in *; do mv "$f" "$(echo "$f" | tr ' ' '-')"; done
+          ls -la
+          gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --latest=false \
+            --title "NotiVault for PC ${GITHUB_REF_NAME#notivault-desktop-v}" \
+            --notes "NotiVault for Windows and Linux: saves every desktop notification so you can search and reread them. Windows: run the Setup .exe (or the portable .exe). Linux: the .AppImage (make it executable) or the .deb."

@@ -18,6 +18,7 @@ Get the APKs from the **[latest release](https://github.com/forsakenstudioz/Best
 |---|---|---|
 | **NotiFall** | [`notifall/`](notifall) | When a notification arrives, that app's icon falls across the lock screen |
 | **NotiVault** | [`notivault/`](notivault) | Saves every notification so you can search and reread them, even deleted messages |
+| **NotiVault for PC** | [`notivault-desktop/`](notivault-desktop) | The same idea for Windows and Linux: saves every desktop notification |
 | **SoundPick** | [own repo](https://github.com/forsakenstudioz/sound-pick) | Choose where sound plays (speaker, wired, any Bluetooth, or several at once) and keep Bluetooth in sync. Download it from [its releases](https://github.com/forsakenstudioz/sound-pick/releases/latest) |
 
 More modules are planned.

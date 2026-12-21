@@ -1,0 +1,62 @@
+{
+  "name": "notivault-desktop",
+  "productName": "NotiVault",
+  "version": "1.0.0",
+  "description": "Saves every desktop notification so you can search and reread them",
+  "license": "GPL-3.0-only",
+  "author": "forsakenstudioz",
+  "homepage": "https://github.com/forsakenstudioz/Best-Lock",
+  "type": "module",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "dev.bestlock.notivault.desktop",
+    "productName": "NotiVault",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "icon": "build/icon.png",
+      "maintainer": "forsakenstudioz",
+      "synopsis": "Notification history",
+      "executableName": "notivault"
+    },
+    "deb": {
+      "depends": [
+        "dbus-bin | dbus"
+      ]
+    }
+  }
+}
