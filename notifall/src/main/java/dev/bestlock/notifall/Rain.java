@@ -95,11 +95,11 @@ public final class Rain {
         channel(app);
     }
 
-    /** Safe from any thread. name is only used for the event log. */
-    public static void start(Context c, Icons.Art art, Prefs p, String name) {
+    /** Safe from any thread. name is only used for the event log; postedAt is wall-clock time. */
+    public static void start(Context c, Icons.Art art, Prefs p, String name, long postedAt) {
         if (art == null) return;
         Context app = c.getApplicationContext();
-        main.post(() -> run(app, art, p, name, null));
+        main.post(() -> run(app, art, p, name, null, System.currentTimeMillis() - postedAt));
     }
 
     /**
@@ -108,15 +108,18 @@ public final class Rain {
      */
     public static void test(Activity a, Icons.Art art, Prefs p) {
         if (art == null) return;
-        main.post(() -> run(a.getApplicationContext(), art, p, "Test", a));
+        main.post(() -> run(a.getApplicationContext(), art, p, "Test", a, 0));
     }
 
-    private static void run(Context c, Icons.Art art, Prefs p, String name, Activity foreground) {
+    private static void run(Context c, Icons.Art art, Prefs p, String name, Activity foreground, long ageMs) {
         PowerManager pm = c.getSystemService(PowerManager.class);
         KeyguardManager km = c.getSystemService(KeyguardManager.class);
 
         // Already raining: just add to it.
-        if (activity != null) { activity.add(art, p); EventLog.add(c, name, "added to current rain"); return; }
+        if (activity != null) {
+            EventLog.add(c, name, activity.add(art, p) ? "added to current rain" : "skipped: phone covered or face down");
+            return;
+        }
         if (overlay != null) { overlay.addBurst(art, p); EventLog.add(c, name, "added to current rain"); return; }
         if (openingSince != 0 && SystemClock.uptimeMillis() - openingSince < 3000) {
             pending.add(new Burst(art, p));
@@ -134,6 +137,15 @@ public final class Rain {
                     || now - screenOnAt < 2500
                     || now - screenOnBroadcastAt < 2500
                     || screenOffBroadcastAt > screenOnBroadcastAt);   // waking, "screen on" not sent yet
+        // Woken by hand around or after the time the notification was posted (we can hear of
+        // it seconds late): they are already looking at the lock screen, so there is nothing
+        // to announce, and the effect would only cover what they just asked for.
+        long wokeAt = Math.max(screenOnAt, screenOnBroadcastAt);
+        if (!screenOff && locked && !systemMayWake(c)
+                && (systemWoke || wokeAt > now - Math.max(0, ageMs) - 2500)) {
+            EventLog.add(c, name, "skipped: you had just woken the phone");
+            return;
+        }
         if (systemWoke) screenOff = true;
 
         if (!screenOff && !locked) {
@@ -152,7 +164,7 @@ public final class Rain {
             EventLog.add(c, name, "failed: \"display over other apps\" is off (needed while unlocked)");
             return;
         }
-        if (!screenOff) { open(c, art, p, name, false, " over lock screen"); return; }
+        if (!screenOff) { open(c, art, p, name, false, false, " over lock screen"); return; }
 
         if (p.offMode == Prefs.OFF_NONE) { EventLog.add(c, name, "skipped: screen off"); return; }
         boolean dark = p.offMode == Prefs.OFF_DARK;
@@ -160,7 +172,7 @@ public final class Rain {
         if (dark && p.pocketCheck) {
             // Dark: open at once (black, nothing to see) and check the sensors meanwhile,
             // so the effect isn't half a second behind the system's own lock screen.
-            open(c, art, p, name, true, how);
+            open(c, art, p, name, true, true, how);
             PocketCheck.run(c, (covered, why) -> {
                 if (!covered) return;
                 EventLog.add(c, name, why);
@@ -171,10 +183,22 @@ public final class Rain {
             // Lighting up the lock screen: check the sensors first.
             PocketCheck.run(c, (covered, why) -> {
                 if (covered) EventLog.add(c, name, why);
-                else open(c, art, p, name, dark, how);
+                else open(c, art, p, name, dark, true, how);
             });
         } else {
-            open(c, art, p, name, dark, how);
+            open(c, art, p, name, dark, true, how);
+        }
+    }
+
+    /**
+     * HyperOS can light the lock screen for a notification by itself. Only when its setting
+     * for that is known to be off is a fresh wake certainly the person's own doing.
+     */
+    private static boolean systemMayWake(Context c) {
+        try {
+            return Settings.System.getInt(c.getContentResolver(), "wakeup_for_keyguard_notification", 1) != 0;
+        } catch (Exception e) {
+            return true;
         }
     }
 
@@ -186,7 +210,12 @@ public final class Rain {
 
     // ---- locked: RainActivity via a full-screen notification ----
 
-    private static void open(Context c, Icons.Art art, Prefs p, String name, boolean dark, String how) {
+    private static void open(Context c, Icons.Art art, Prefs p, String name, boolean dark,
+                             boolean fromOff, String how) {
+        if (fromOff && !systemMayWake(c) && c.getSystemService(PowerManager.class).isInteractive()) {
+            EventLog.add(c, name, "skipped: you had just woken the phone");   // during the pocket check
+            return;
+        }
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (!nm.areNotificationsEnabled()) {
             EventLog.add(c, name, "failed: NotiFall's notifications are off"); return;

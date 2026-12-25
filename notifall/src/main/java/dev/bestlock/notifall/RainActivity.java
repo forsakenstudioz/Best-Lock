@@ -12,11 +12,13 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 
 import java.lang.reflect.Field;
+import java.util.List;
 
 /**
  * Full-screen effect shown over the lock screen (it doesn't unlock the phone).
@@ -24,7 +26,8 @@ import java.lang.reflect.Field;
  * Normal: see-through, touches go to the lock screen underneath.
  * Dark:   pure black so only the icons light up the AMOLED panel. When the rain ends
  *         it stays black and asks for the shortest screen timeout, so the screen goes
- *         back off without the lock screen ever lighting up. Tap to see the lock screen.
+ *         back off without the lock screen ever lighting up. Tap to see the lock screen
+ *         (double tap if it stayed black because the phone was covered or face down).
  */
 public class RainActivity extends Activity {
 
@@ -34,6 +37,10 @@ public class RainActivity extends Activity {
     private RainView view;
     private boolean dark;
     private long resumedAt;
+    private boolean covered;      // pocketed(): black, no icons
+    private int taps;
+    private final Runnable close = this::finish;
+    private final Runnable tapsDone = this::onTapsDone;
 
     private final BroadcastReceiver screenOff = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { finish(); }
@@ -67,10 +74,7 @@ public class RainActivity extends Activity {
 
         view = new RainView(this, dark, this::onRainFinished);
         if (dark) {
-            view.setOnTouchListener((v, e) -> {
-                if (e.getAction() == MotionEvent.ACTION_DOWN) finish();
-                return true;
-            });
+            view.setOnTouchListener(this::onDarkTouch);
         }
         setContentView(view);
         // After setContentView: the window's views exist only from here on.
@@ -82,7 +86,10 @@ public class RainActivity extends Activity {
         }
         registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
 
-        for (Rain.Burst burst : Rain.opened(this)) add(burst.art, burst.prefs);
+        List<Rain.Burst> bursts = Rain.opened(this);
+        // Nothing to show (opened too late): never sit here black.
+        if (bursts.isEmpty() && !covered) { finish(); return; }
+        for (Rain.Burst burst : bursts) add(burst.art, burst.prefs);
     }
 
     @Override
@@ -91,10 +98,40 @@ public class RainActivity extends Activity {
         for (Rain.Burst burst : Rain.opened(this)) add(burst.art, burst.prefs);
     }
 
-    void add(Icons.Art art, Prefs p) {
-        if (view == null) return;
+    /**
+     * Touches on the black screen. It looks like a switched-off phone, so people double tap
+     * it. Closing on the first tap would drop the second one onto the lock screen, so wait
+     * for the second tap (or for the double tap time to pass) before closing.
+     */
+    private boolean onDarkTouch(View v, MotionEvent e) {
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                main.removeCallbacks(tapsDone);
+                break;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                if (++taps >= 2) finish();
+                else main.postDelayed(tapsDone, ViewConfiguration.getDoubleTapTimeout());
+                break;
+        }
+        return true;
+    }
+
+    /** Only one tap came. Covered: probably the pocket touching the screen, so ignore it. */
+    private void onTapsDone() {
+        taps = 0;
+        if (!covered) finish();
+    }
+
+    /** False if nothing will be shown, because the phone is covered. */
+    boolean add(Icons.Art art, Prefs p) {
+        if (view == null) return false;
+        // A new rain while waiting for the screen to go off: stop waiting.
+        main.removeCallbacks(close);
+        if (dark) setScreenTimeout(-1);
         // Give the screen a moment to light up, so the first icons aren't missed.
         main.postDelayed(() -> { if (view != null) view.addBurst(art, p); }, 50);
+        return true;
     }
 
     @Override
@@ -115,31 +152,40 @@ public class RainActivity extends Activity {
         if (view == null) return;
         main.removeCallbacksAndMessages(null);
         view = null;
+        covered = true;
+        taps = 0;
         View black = new View(this);
         black.setBackgroundColor(0xFF000000);
+        black.setOnTouchListener(this::onDarkTouch);
         setContentView(black);
         shortenScreenTimeout();
-        main.postDelayed(this::finish, HOLD_MAX_MS);
+        main.postDelayed(close, HOLD_MAX_MS);
     }
 
     private void onRainFinished() {
         if (!dark) { finish(); return; }
         // Stay black until the screen goes off by itself.
         shortenScreenTimeout();
-        main.postDelayed(this::finish, HOLD_MAX_MS);
+        main.postDelayed(close, HOLD_MAX_MS);
     }
 
     /** Ask for the screen to turn off as soon as possible. Hidden field; fine if refused. */
     private void shortenScreenTimeout() {
+        DiagLog.i("dark rain done, short screen timeout " + (setScreenTimeout(1000)
+                ? "set" : "refused: waiting for the normal timeout"));
+    }
+
+    /** -1 = back to the normal timeout. */
+    private boolean setScreenTimeout(long ms) {
         try {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
             Field f = WindowManager.LayoutParams.class.getField("userActivityTimeout");
-            f.setLong(lp, 1000);
+            if (f.getLong(lp) == ms) return true;
+            f.setLong(lp, ms);
             getWindow().setAttributes(lp);
-            DiagLog.i("dark rain done, short screen timeout set");
+            return true;
         } catch (Throwable t) {
-            DiagLog.i("dark rain done, short screen timeout refused (" + t.getClass().getSimpleName()
-                    + "): waiting for the normal timeout");
+            return false;
         }
     }
 

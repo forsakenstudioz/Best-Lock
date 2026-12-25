@@ -73,6 +73,6 @@ public class NotiListener extends NotificationListenerService {
 
         Icons.Art art = Icons.forPackage(this, pkg, info, n.color);
         if (art == null) { EventLog.add(this, name, "skipped: couldn't load icon"); return; }
-        Rain.start(this, art, p, name);
+        Rain.start(this, art, p, name, sbn.getPostTime());
     }
 }
